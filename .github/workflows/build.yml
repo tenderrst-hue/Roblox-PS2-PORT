@@ -80,7 +80,7 @@ jobs:
             -v "$GITHUB_WORKSPACE/project:/src" \
             -w "/src/$root" \
             ps2dev/ps2dev:latest \
-            sh -lc 'apk add --no-cache make && cp /src/bin2s "$PS2SDK/bin/bin2s" && chmod +x "$PS2SDK/bin/bin2s" && export PATH="/usr/local/ps2dev/ee/bin:/usr/local/ps2dev/bin:$PATH" && echo "PS2DEV=$PS2DEV" && find /usr/local/ps2dev -type f -name "*gcc" -print && command -v mips64r5900el-ps2-elf-gcc && make T0=1 && cp ROBLOX_TEST0.ELF /src/ && make clean && make && cp ROBLOX.ELF /src/ && make clean && make SAFE=1 && cp ROBLOX_SAFE.ELF /src/ && make clean && make STAGE=1 && cp ROBLOX_TEST1.ELF /src/ && make clean && make STAGE=2 && cp ROBLOX_TEST2.ELF /src/'
+            sh -lc 'apk add --no-cache make && mkdir -p /usr/local/ps2dev/ps2sdk/bin && cp /src/bin2s /usr/local/ps2dev/ps2sdk/bin/bin2s && chmod +x /usr/local/ps2dev/ps2sdk/bin/bin2s && test -x /usr/local/ps2dev/ps2sdk/bin/bin2s && export PATH="/usr/local/ps2dev/ee/bin:/usr/local/ps2dev/bin:$PATH" && echo "PS2DEV=$PS2DEV" && find /usr/local/ps2dev -type f -name "*gcc" -print && command -v mips64r5900el-ps2-elf-gcc && make T0=1 && cp ROBLOX_TEST0.ELF /src/ && make clean && make && cp ROBLOX.ELF /src/ && make clean && make SAFE=1 && cp ROBLOX_SAFE.ELF /src/ && make clean && make STAGE=1 && cp ROBLOX_TEST1.ELF /src/ && make clean && make STAGE=2 && cp ROBLOX_TEST2.ELF /src/'
 
       - name: Upload compiled ELF files
         uses: actions/upload-artifact@v4
