@@ -37,6 +37,18 @@ jobs:
           dirname "$marker" | sed 's#^project/##' > project-root.txt
           echo "Project root inside mounted directory: $(cat project-root.txt)"
 
+      - name: Patch multitap slot detection for PS2SDK API
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(cat project-root.txt)"
+          source="$GITHUB_WORKSPACE/project/$root/src/main_ps2.c"
+          test -f "$source"
+          # libmtap.h exposes mtapGetConnection(), but not mtapGetSlotNumber().
+          # A connected multitap has four controller slots.
+          sed -i 's/mtapGetSlotNumber(port)/4/g' "$source"
+          grep -n 'int slots=' "$source"
+
       - name: Build ELF files with PS2SDK
         shell: bash
         run: |
