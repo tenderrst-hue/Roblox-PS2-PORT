@@ -1,0 +1,61 @@
+name: Build PS2 ELF
+
+on:
+  push:
+    paths:
+      - '**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Find and extract uploaded project ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          zips=( *.zip )
+          if (( ${#zips[@]} == 0 )); then
+            echo "::error::Upload roblox_ps2.zip to the repository root, then push."
+            exit 1
+          fi
+          mkdir -p project
+          unzip -q -o "${zips[0]}" -d project
+          marker="$(find project -type f -name ROBLOX_PS2.txt -print -quit)"
+          if [[ -z "$marker" ]]; then
+            echo "::error::The ZIP does not contain ROBLOX_PS2.txt."
+            exit 1
+          fi
+          dirname "$marker" > project-root.txt
+          echo "Project root: $(cat project-root.txt)"
+
+      - name: Build ELF files with PS2SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(cat project-root.txt)"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/project:/src" \
+            -w "/src/$root" \
+            ps2dev/ps2dev:latest \
+            sh -lc 'make T0=1 && cp ROBLOX_TEST0.ELF /src/ && make clean && make && cp ROBLOX.ELF /src/ && make clean && make SAFE=1 && cp ROBLOX_SAFE.ELF /src/ && make clean && make STAGE=1 && cp ROBLOX_TEST1.ELF /src/ && make clean && make STAGE=2 && cp ROBLOX_TEST2.ELF /src/'
+
+      - name: Upload compiled ELF files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROBLOX-PS2-ELFs
+          if-no-files-found: error
+          path: |
+            project/ROBLOX_TEST0.ELF
+            project/ROBLOX.ELF
+            project/ROBLOX_SAFE.ELF
+            project/ROBLOX_TEST1.ELF
+            project/ROBLOX_TEST2.ELF
