@@ -24,7 +24,7 @@ jobs:
           shopt -s nullglob
           zips=( *.zip )
           if (( ${#zips[@]} == 0 )); then
-            echo "::error::Upload roblox_ps2.zip to the repository root, then push."
+            echo "::error::Upload roblox_ps2.zip to the repository root."
             exit 1
           fi
           mkdir -p project
@@ -34,8 +34,8 @@ jobs:
             echo "::error::The ZIP does not contain ROBLOX_PS2.txt."
             exit 1
           fi
-          dirname "$marker" > project-root.txt
-          echo "Project root: $(cat project-root.txt)"
+          dirname "$marker" | sed 's#^project/##' > project-root.txt
+          echo "Project root inside mounted directory: $(cat project-root.txt)"
 
       - name: Build ELF files with PS2SDK
         shell: bash
@@ -46,7 +46,7 @@ jobs:
             -v "$GITHUB_WORKSPACE/project:/src" \
             -w "/src/$root" \
             ps2dev/ps2dev:latest \
-            sh -lc 'make T0=1 && cp ROBLOX_TEST0.ELF /src/ && make clean && make && cp ROBLOX.ELF /src/ && make clean && make SAFE=1 && cp ROBLOX_SAFE.ELF /src/ && make clean && make STAGE=1 && cp ROBLOX_TEST1.ELF /src/ && make clean && make STAGE=2 && cp ROBLOX_TEST2.ELF /src/'
+            sh -lc 'apk add --no-cache make && make T0=1 && cp ROBLOX_TEST0.ELF /src/ && make clean && make && cp ROBLOX.ELF /src/ && make clean && make SAFE=1 && cp ROBLOX_SAFE.ELF /src/ && make clean && make STAGE=1 && cp ROBLOX_TEST1.ELF /src/ && make clean && make STAGE=2 && cp ROBLOX_TEST2.ELF /src/'
 
       - name: Upload compiled ELF files
         uses: actions/upload-artifact@v4
